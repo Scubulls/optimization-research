@@ -76,3 +76,7 @@ The interactive demo was designed and written by [Claude](https://claude.com), A
 ## Background
 
 I studied Management Information Systems. The maximum flow problem started as a project for the MIS 077 course, and several others as Excel Solver exercises. I moved them to Python to compare different optimization methods and test the answers properly.
+
+## License
+
+[MIT](LICENSE)
