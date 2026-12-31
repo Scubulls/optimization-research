@@ -87,8 +87,15 @@ const redraw = (box, html) => {
   box.innerHTML = html;
   if (focus) box.querySelector(`[data-key="${focus}"]`)?.focus();
 };
-// Pictures shrink on phones, so their labels and buttons are drawn larger there.
-const zoom = () => (innerWidth < 560 ? 1.5 : 1);
+// Pictures shrink on small screens, so draw their labels and buttons larger there.
+const zoom = (id) => {
+  const svg = $(id);
+  const size = svg.viewBox.baseVal;
+  const scale = Math.min(svg.clientWidth / size.width, svg.clientHeight / size.height) || 1;
+  const z = Math.min(1.65, Math.max(1, 0.85 / scale));
+  svg.style.setProperty("--z", z);
+  return { z, scale };
+};
 const pressed = (event) => event.key === "Enter" || event.key === " ";
 
 // ---------- The seven problems ----------
@@ -149,9 +156,13 @@ const views = {
       };
       let drag = null;
       map.addEventListener("pointerdown", (event) => {
-        const place = event.target.closest("[data-key]");
-        if (!place) return;
-        drag = { key: place.dataset.key, moved: false };
+        if (!event.target.closest("[data-key]")) return;
+        // Touch areas overlap on small screens, so take the place nearest to the finger.
+        const at = new DOMPoint(event.clientX, event.clientY).matrixTransform(map.getScreenCTM().inverse());
+        const away = (place) => Math.hypot(30 + place.x * 56 - at.x, 590 - place.y * 56 - at.y);
+        const { stops } = state.routes;
+        const near = stops.reduce((best, stop, i) => (away(stop) < away(stops[best]) ? i : best), 0);
+        drag = { key: away(DEPOT) < away(stops[near]) ? "depot" : String(near), moved: false };
         map.setPointerCapture(event.pointerId);
       });
       map.addEventListener("pointermove", (event) => {
@@ -195,7 +206,8 @@ const views = {
       const done = visited === s.stops.length && overloaded < 0;
       const shown = (s.show === "mine" ? mine : s.show === "best" ? best : nearest)?.routes ?? [];
 
-      const z = zoom();
+      const { z, scale } = zoom("map");
+      const reach = Math.max(28, 22 / scale);
       const px = (place) => [30 + place.x * 56, 590 - place.y * 56];
       const streets = Array.from({ length: 11 }, (_, i) =>
         `<path d="M${30 + i * 56} 30V590M30 ${30 + i * 56}H590" stroke="var(--line)" stroke-width="2"/>`).join("");
@@ -212,7 +224,7 @@ const views = {
         const [x, y] = px(stop);
         const van = vanOf(i);
         return `<g class="stop" data-key="${i}" tabindex="0" role="button" aria-label="Customer ${letter(i)}, ${count(stop.parcels, "parcel")}">
-          <circle cx="${x}" cy="${y}" r="28" fill="transparent"/>
+          <circle cx="${x}" cy="${y}" r="${reach}" fill="transparent"/>
           <circle cx="${x}" cy="${y}" r="${15 + z * 2 + (z - 1) * 10}" fill="var(--bg)" stroke="${van < 0 ? "var(--ink)" : COLORS[van % 5]}" stroke-width="4"/>
           <text x="${x}" y="${y + 6 * z}" text-anchor="middle">${letter(i)}</text>
           <circle cx="${x + 17 * z}" cy="${y - 16 * z}" r="${10 * z}" fill="var(--ink)"/>
@@ -306,7 +318,7 @@ const views = {
       const flow = s.step ? result.steps[Math.min(s.step, result.steps.length) - 1]?.flow ?? edges.map(() => 0) : edges.map(() => 0);
       const total = sum(result.steps.slice(0, s.step).map((each) => each.amount));
 
-      const z = zoom();
+      const { z } = zoom("net");
       const drawn = edges.map(([from, to], i) => {
         const [x1, y1] = nodes[from];
         const [x2, y2] = nodes[to];
@@ -317,7 +329,7 @@ const views = {
         const color = cut ? "var(--a)" : link ? "var(--b)" : flow[i] ? "var(--ink)" : "var(--soft)";
         const width = link || cut ? 7 : flow[i] ? 4 : 2;
         const [ex, ey] = [x2 - ux * 25, y2 - uy * 25];
-        const at = x1 === x2 ? 0.55 : 0.3;
+        const at = x1 === x2 ? 0.55 : length > 240 ? 0.3 : 0.5;
         const [lx, ly] = [x1 + (x2 - x1) * at, y1 + (y2 - y1) * at];
         return `<g class="edge" data-key="${i}" tabindex="0" role="button" aria-label="Connection ${from} to ${to}, ${flow[i]} of ${s.caps[i]}">
           <path d="M${x1} ${y1}L${x2} ${y2}" stroke="transparent" stroke-width="30"/>
@@ -436,7 +448,7 @@ const views = {
       const over = [0, 1].find((d) => sum(mine[d]) > s.stock[d]);
       const plan = s.show === "best" && best ? best.plan : mine;
 
-      const z = zoom();
+      const { z } = zoom("lanes");
       const depotAt = [115, 315];
       const siteAt = [70, 215, 360];
       let lanes = "";
@@ -450,7 +462,7 @@ const views = {
         const y = y1 + (y2 - y1) * (3 * t * t - 2 * t ** 3);
         if (units) labels += `<rect x="${x - 42 * z}" y="${y - 13 * z}" width="${84 * z}" height="${26 * z}" rx="6" fill="var(--bg)"/><text x="${x}" y="${y + 5 * z}" text-anchor="middle" style="font-size:calc(15px * var(--z))">${units} × $${RATES[d][i]}</text>`;
       }));
-      const boxes = DEPOTS.map((name, d) => `<rect x="10" y="${depotAt[d] - 50}" width="122" height="100" rx="8" fill="${COLORS[d]}"/>
+      const boxes = DEPOTS.map((name, d) => `<rect x="2" y="${depotAt[d] - 50}" width="138" height="100" rx="8" fill="${COLORS[d]}"/>
         <text x="71" y="${depotAt[d] - 4}" text-anchor="middle" style="fill:var(--bg);font-size:calc(19px * var(--z))">${name}</text>
         <text x="71" y="${depotAt[d] + 20 * z}" text-anchor="middle" style="fill:var(--bg);font-size:calc(15px * var(--z))">${sum(plan[d])} of ${s.stock[d]}</text>`).join("") +
         NEEDS.map((need, i) => `<rect x="540" y="${siteAt[i] - 36}" width="130" height="72" rx="8" fill="var(--sign)" stroke="#141414" stroke-width="2"/>
@@ -480,7 +492,7 @@ const views = {
     tab: "Portfolio",
     title: "How much return for how much risk?",
     lead: "Split money between three funds. The line shows the highest expected return for every risk limit. Get your mix as close to it as you can.",
-    board: `<svg id="curve" viewBox="0 0 680 400" role="img" aria-label="Highest expected return for each risk limit"></svg><div id="mixes"></div>`,
+    board: `<svg id="curve" viewBox="0 0 680 420" role="img" aria-label="Highest expected return for each risk limit"></svg><div id="mixes"></div>`,
     side: `<p class="say" id="portfolio-say" aria-live="polite"></p><div id="portfolio-bars"></div>
       <div class="sliders"><h3>My mix</h3>${slider("mix-0", FUNDS[0].name, 0, 100, 0.5)}${slider("mix-1", FUNDS[1].name, 0, 100, 0.5)}
       <label class="slide"><span>Bonds (the rest)</span><output id="mix-2-out"></output></label></div>
@@ -512,6 +524,7 @@ const views = {
       const risk = sum(mix.map((part, i) => part * FUNDS[i].risk));
       const percent = (value, digits = 1) => `${Number(value.toFixed(digits))}%`;
 
+      const { z } = zoom("curve");
       const X = (value) => 60 + (value - 2) * 98;
       const Y = (value) => 345 - (value - 4) * 30;
       const line = [];
@@ -520,7 +533,7 @@ const views = {
         if (point) line.push(`${X(limit / 100).toFixed(1)} ${Y(point.gain).toFixed(1)}`);
       }
       const grid = [4, 6, 8, 10, 12, 14].map((v) => `<path d="M60 ${Y(v)}H648" stroke="var(--line)"/><text x="50" y="${Y(v) + 5}" text-anchor="end" style="font-size:calc(15px * var(--z))">${v}%</text>`).join("") +
-        [2, 3, 4, 5, 6, 7, 8].map((v) => `<text x="${X(v)}" y="${360 + 8 * zoom()}" text-anchor="middle" style="font-size:calc(15px * var(--z))">${v}</text>`).join("");
+        [2, 3, 4, 5, 6, 7, 8].map((v) => `<text x="${X(v)}" y="${360 + 8 * z}" text-anchor="middle" style="font-size:calc(15px * var(--z))">${v}</text>`).join("");
       const left = X(risk) > 540;
       $("curve").innerHTML = `<rect x="60" y="30" width="${X(s.limit) - 60}" height="315" fill="var(--sign)" opacity=".22"/>${grid}
         <path d="M${X(s.limit)} 30V345" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"/>
@@ -529,7 +542,7 @@ const views = {
         <circle cx="${X(risk)}" cy="${Y(gain)}" r="9" fill="var(--a)"/>
         <text x="${X(risk) + (left ? -15 : 15)}" y="${Y(gain) + 20}" text-anchor="${left ? "end" : "start"}">My mix</text>
         <text x="60" y="18" style="font-size:calc(15px * var(--z))">Expected yearly return</text>
-        <text x="648" y="396" text-anchor="end" style="font-size:calc(15px * var(--z))">Average risk score</text>`;
+        <text x="648" y="${360 + 32 * z}" text-anchor="end" style="font-size:calc(15px * var(--z))">Average risk score</text>`;
       const stack = (name, parts) => `<div class="money full"><b>${name}</b><div>${parts.map((part, i) => (part > 0.001
         ? `<i style="width:${part * 100}%;background:${["var(--b)", "var(--a)", "var(--bg)"][i]};color:${i === 2 ? "var(--ink)" : "var(--bg)"}">${percent(part * 100)}</i>` : "")).join("")}</div></div>`;
       $("mixes").innerHTML = stack("My mix", mix) + (best ? stack("Best mix", best.mix) : "") +
@@ -677,10 +690,11 @@ const views = {
 // ---------- Page ----------
 
 $("tabs").innerHTML = Object.entries(views).map(([id, view]) => `<a href="#${id}">${view.tab}</a>`).join("");
-$("views").innerHTML = Object.entries(views).map(([id, view]) => `<section id="view-${id}" hidden>
+$("views").innerHTML = Object.entries(views).map(([id, view], i, all) => `<section id="view-${id}" hidden>
   <h2>${view.title}</h2><p class="lead">${view.lead}</p>
   <div class="work"><div class="board">${view.board}</div><div class="side">${view.side}</div></div>
-  <div class="how">${view.how.map(([title, text]) => `<div><h3>${title}</h3><p>${text}</p></div>`).join("")}</div></section>`).join("");
+  <div class="how">${view.how.map(([title, text]) => `<div><h3>${title}</h3><p>${text}</p></div>`).join("")}</div>
+  <p class="next"><a href="#${all[(i + 1) % all.length][0]}">Next: ${all[(i + 1) % all.length][1].tab}</a></p></section>`).join("");
 
 let current = "routes";
 function draw() { views[current].draw(); }
