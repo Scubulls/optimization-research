@@ -2,6 +2,8 @@
 
 Seven everyday planning questions, answered in Python with open source tools. How much can a network carry? Which sites should open? Who works on Saturday? Each folder covers one problem: the question, the result, how the method works and tests that check the answer.
 
+**[Try the interactive demo](https://scubulls.github.io/optimization-research/)**
+
 ![A network of six nodes with the flow on each edge. The two edges that limit the total are orange.](maximum_flow/images/result.png)
 
 *The maximum flow example: 14 units get through, and the two orange edges are the bottleneck.*
@@ -22,7 +24,7 @@ The figures in the examples are made up.
 
 ## Try it in the browser
 
-The [`demo`](demo) folder has an interactive page for all seven problems. Drag customers around, pick your own team or ask for days off, then compare your answer with a simple rule and the best possible one. Download the repository and open `demo/index.html`. Nothing has to be installed.
+The [interactive demo](https://scubulls.github.io/optimization-research/) covers all seven problems. Drag customers around, pick your own team or ask for days off, then compare your answer with a simple rule and the best possible one. It also works offline: download the repository and open `demo/index.html`.
 
 OR-Tools does not run in a browser, so the page uses small exact solvers written in JavaScript. With Node.js installed, `python -m unittest` in the `demo` folder checks that they agree with the Python versions on random cases.
 
@@ -66,6 +68,10 @@ python -m unittest
 ```
 
 The last two commands work in every problem folder. To try your own numbers, change the values at the top of its `main.py`.
+
+## Credits
+
+The interactive demo was designed and written by [Claude](https://claude.com), Anthropic's AI model, at my request. Claude also helped write the Python versions, their tests and these pages.
 
 ## Background
 
