@@ -113,12 +113,12 @@ const views = {
     start() {
       const map = $("map");
       const spot = (event) => {
-        const box = map.getBoundingClientRect();
-        const scale = 620 / box.width;
+        // The drawing can be narrower than its box, so let the browser convert.
+        const at = new DOMPoint(event.clientX, event.clientY).matrixTransform(map.getScreenCTM().inverse());
         const limit = (value) => Math.min(10, Math.max(0, Math.round(value)));
         return {
-          x: limit(((event.clientX - box.left) * scale - 30) / 56),
-          y: limit((590 - (event.clientY - box.top) * 620 / box.height) / 56),
+          x: limit((at.x - 30) / 56),
+          y: limit((590 - at.y) / 56),
         };
       };
       const move = (i, to) => {
@@ -530,7 +530,7 @@ const views = {
         <text x="${X(risk) + (left ? -15 : 15)}" y="${Y(gain) + 20}" text-anchor="${left ? "end" : "start"}">My mix</text>
         <text x="60" y="18" style="font-size:calc(15px * var(--z))">Expected yearly return</text>
         <text x="648" y="396" text-anchor="end" style="font-size:calc(15px * var(--z))">Average risk score</text>`;
-      const stack = (name, parts) => `<div class="money"><b>${name}</b><div>${parts.map((part, i) => (part > 0.001
+      const stack = (name, parts) => `<div class="money full"><b>${name}</b><div>${parts.map((part, i) => (part > 0.001
         ? `<i style="width:${part * 100}%;background:${["var(--b)", "var(--a)", "var(--bg)"][i]};color:${i === 2 ? "var(--ink)" : "var(--bg)"}">${percent(part * 100)}</i>` : "")).join("")}</div></div>`;
       $("mixes").innerHTML = stack("My mix", mix) + (best ? stack("Best mix", best.mix) : "") +
         `<ul class="key" style="display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px">${FUNDS.map((fund, i) => `<li style="--k:${["var(--b)", "var(--a)", "var(--soft)"][i]}">${fund.name}: ${fund.gain}%, risk ${fund.risk}</li>`).join("")}</ul>`;
@@ -697,7 +697,7 @@ function show() {
   draw();
 }
 for (const view of Object.values(views)) view.start();
-addEventListener("hashchange", show);
+addEventListener("hashchange", () => { show(); scrollTo(0, 0); });
 addEventListener("resize", draw);
 
 // On claude.ai, a new version reloads the page. Keep what people have changed.
