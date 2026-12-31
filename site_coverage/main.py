@@ -1,6 +1,6 @@
 from coverage import choose_by_cost_per_area, choose_sites
 
-# Made-up example data: cost in lira, and the neighbourhoods each site reaches.
+# Made-up example data: cost in dollars, and the neighbourhoods each site reaches.
 COSTS = {"North": 45000, "Centre": 45000, "South": 40000, "East": 25000, "West": 35000}
 COVERS = {
     "North": {1, 2, 3},
@@ -12,7 +12,7 @@ COVERS = {
 
 
 def print_sites(title, cost, sites):
-    print(f"{title}: {', '.join(sites)} ({cost:,} lira)")
+    print(f"{title}: {', '.join(sites)} (${cost:,})")
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 
 Two depots supply three project sites. Every delivery has a cost per unit, and each depot has a limited stock. What is the cheapest way to give every site what it needs? The figures are made up.
 
-| Cost per unit (lira) | Site 1 | Site 2 | Site 3 | Available |
+| Cost per unit ($) | Site 1 | Site 2 | Site 3 | Available |
 |---|---|---|---|---|
 | North depot | 15 | 20 | 25 | 500 |
 | South depot | 10 | 30 | 15 | 400 |
@@ -10,7 +10,7 @@ Two depots supply three project sites. Every delivery has a cost per unit, and e
 
 ## Result
 
-The cheapest plan costs **13,500 lira**:
+The cheapest plan costs **$13,500**:
 
 | Units | Site 1 | Site 2 | Site 3 |
 |---|---|---|---|
@@ -19,7 +19,7 @@ The cheapest plan costs **13,500 lira**:
 
 South is cheaper for Site 1, but it runs out of stock. Its units are worth more at Site 3, so North supplies most of Site 1.
 
-The model also shows where more capacity would help. One more unit at South saves 5 lira, while one more at North saves nothing, because North still has 50 units left.
+The model also shows where more capacity would help. One more unit at South saves $5, while one more at North saves nothing, because North still has 50 units left.
 
 I first solved this with Excel Solver, which gives the same plan.
 

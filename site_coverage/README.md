@@ -2,7 +2,7 @@
 
 A company wants to open distribution sites so that each of seven neighbourhoods is reached by at least one of them. Which sites do the job for the least money? This is a set cover problem. The figures are made up.
 
-| Site | Cost (lira) | Neighbourhoods reached |
+| Site | Cost ($) | Neighbourhoods reached |
 |---|---|---|
 | North | 45,000 | 1, 2, 3 |
 | Centre | 45,000 | 2, 3, 4, 5, 6 |
@@ -12,7 +12,7 @@ A company wants to open distribution sites so that each of seven neighbourhoods 
 
 ## Result
 
-| Method | Sites | Cost (lira) |
+| Method | Sites | Cost ($) |
 |---|---|---|
 | Lowest cost per new neighbourhood first | East, Centre, West | 105,000 |
 | Integer programming | Centre, West | **80,000** |

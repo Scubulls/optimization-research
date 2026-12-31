@@ -1,6 +1,6 @@
 from transport import plan_deliveries
 
-# Made-up example data: cost per unit in lira, and units available or needed.
+# Made-up example data: cost per unit in dollars, and units available or needed.
 COSTS = {
     ("North depot", "Site 1"): 15, ("North depot", "Site 2"): 20, ("North depot", "Site 3"): 25,
     ("South depot", "Site 1"): 10, ("South depot", "Site 2"): 30, ("South depot", "Site 3"): 15,
@@ -14,9 +14,9 @@ def main():
     for (depot, site), units in plan.items():
         if units:
             print(f"{depot} -> {site}: {units:g} units")
-    print(f"Total cost: {total:g} lira")
+    print(f"Total cost: ${total:g}")
     for depot, saving in savings.items():
-        print(f"One more unit of capacity at {depot} saves {saving:g} lira")
+        print(f"One more unit of capacity at {depot} saves ${saving:g}")
 
 
 if __name__ == "__main__":

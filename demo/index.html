@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Optimization playground</title>
+<meta name="claude:search" content="An interactive playground for seven optimization problems: delivery routes, maximum flow, team selection, transportation, a fund portfolio, site coverage and shift scheduling. People drag, tap and slide to try their own answer, then compare it with a simple rule and the best possible one. Looks like a transit map in yellow and black. Also known as an algorithm visualizer or operations research demo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Optimization playground</h1>
+  <p>Seven planning puzzles. Try your own answer, then see how an algorithm finds the best one.</p>
+  <nav id="tabs" aria-label="Problems"></nav>
+</header>
+<main id="views"></main>
+<footer>
+  <p>All figures are made up. The portfolio example is a modelling exercise, not investment advice.</p>
+  <p>Everything runs in your browser with small exact solvers written for these examples. The Python versions in the repository use their own code or Google OR-Tools, and tests check that both give the same best results.</p>
+</footer>
+<script src="solvers.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

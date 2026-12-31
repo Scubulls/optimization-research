@@ -12,18 +12,24 @@ Seven everyday planning questions, answered in Python with open source tools. Ho
 |---|---|---|
 | [Maximum flow](maximum_flow) | How much can a network carry, and where is the bottleneck? | 14 units, limited by two edges |
 | [Team selection](team_selection) | Which drivers score the most points within a budget? | 43 points; picking by value for money gives 26 |
-| [Transportation](transportation) | What is the cheapest way to supply every site? | 13,500 lira, and which depot is worth expanding |
+| [Transportation](transportation) | What is the cheapest way to supply every site? | $13,500, and which depot is worth expanding |
 | [Portfolio](portfolio) | Which mix of funds returns the most for a given risk? | 10.125% expected return at a risk limit of 5.5 |
-| [Site coverage](site_coverage) | Which sites reach every neighbourhood for the least money? | 80,000 lira; a simple rule gives 105,000 |
+| [Site coverage](site_coverage) | Which sites reach every neighbourhood for the least money? | $80,000; a simple rule gives $105,000 |
 | [Shift scheduling](shift_scheduling) | Who works which shift, given the rules and requested days off? | 7 of 8 requested days off granted |
 | [Vehicle routing](vehicle_routing) | Which van visits which customers, and in what order? | 52 blocks; nearest customer first gives 56 |
 
 The figures in the examples are made up.
 
+## Try it in the browser
+
+The [`demo`](demo) folder has an interactive page for all seven problems. Drag customers around, pick your own team or ask for days off, then compare your answer with a simple rule and the best possible one. Download the repository and open `demo/index.html`. Nothing has to be installed.
+
+OR-Tools does not run in a browser, so the page uses small exact solvers written in JavaScript. With Node.js installed, `python -m unittest` in the `demo` folder checks that they agree with the Python versions on random cases.
+
 ## What the examples show
 
 - **The obvious choice can be wrong.** In team selection, site coverage and vehicle routing, a sensible rule of thumb gives a worse answer than the solver.
-- **Only the bottleneck matters.** In the transportation example, one more unit of stock saves 5 lira at the South depot and nothing at the North depot, which still has units left.
+- **Only the bottleneck matters.** In the transportation example, one more unit of stock saves $5 at the South depot and nothing at the North depot, which still has units left.
 - **Some wishes cannot all be granted.** In shift scheduling, three people ask for Saturday off, but four of the six have to work. The solver proves that one refusal is the minimum.
 
 ## Methods and tools
